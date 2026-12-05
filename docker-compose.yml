@@ -29,69 +29,65 @@ services:
       start_interval: 1s
 
   generative:
-    image: vllm/vllm-openai:v0.28.0
+    image: vllm/vllm-openai:${VLLM_VERSION}
     restart: unless-stopped
-    environment:
-      HUGGING_FACE_HUB_TOKEN: ${HF_TOKEN:-}
-      VLLM_USE_V2_MODEL_RUNNER: 0
+    env_file:
+      - path: .env.local
+        required: false
     volumes:
       - huggingface_cache:/root/.cache/huggingface
     ports:
       - 127.0.0.1:${GENERATIVE__PORT}:8000
+    shm_size: 2gb
     command: >
       ${GENERATIVE__NAME}
-      --enable-auto-tool-choice
-      --tool-call-parser hermes
-      --reasoning-parser qwen3
       --gpu-memory-utilization ${GENERATIVE__GPU_MEMORY_UTILIZATION}
       --max-model-len ${GENERATIVE__MAX_MODEL_LEN}
       --max-num-seqs ${GENERATIVE__MAX_NUM_SEQS}
-      --enforce-eager
+      --default-chat-template-kwargs '{"enable_thinking": false}'
+      --kv-cache-dtype fp8
+      -O0
     healthcheck: *vllm-healthcheck
     gpus: all
-    # vLLM measures free GPU memory at startup, so concurrent starts on one GPU can fail
-    depends_on:
-      embedding:
-        condition: service_healthy
 
   embedding:
-    image: vllm/vllm-openai:v0.28.0
+    image: vllm/vllm-openai:${VLLM_VERSION}
     restart: unless-stopped
-    environment:
-      HUGGING_FACE_HUB_TOKEN: ${HF_TOKEN:-}
+    env_file:
+      - path: .env.local
+        required: false
     volumes:
       - huggingface_cache:/root/.cache/huggingface
     ports:
       - 127.0.0.1:${EMBEDDING__PORT}:8000
-    command: >
+    command: >-
       ${EMBEDDING__NAME}
       --runner pooling
       --gpu-memory-utilization ${EMBEDDING__GPU_MEMORY_UTILIZATION}
       --max-model-len ${EMBEDDING__MAX_MODEL_LEN}
-      --max-num-seqs ${EMBEDDING__MAX_NUM_SEQS}
-      --enforce-eager
+      -O0
     healthcheck: *vllm-healthcheck
     gpus: all
 
   reranker:
-    image: vllm/vllm-openai-cpu:v0.28.0
+    image: vllm/vllm-openai-cpu:${VLLM_VERSION}
     restart: unless-stopped
-    environment:
-      HUGGING_FACE_HUB_TOKEN: ${HF_TOKEN:-}
+    env_file:
+      - path: .env.local
+        required: false
     shm_size: '256mb'
     volumes:
       - huggingface_cache:/root/.cache/huggingface
     ports:
       - 127.0.0.1:${RERANKER__PORT}:8000
-    command: >
+    command: >-
       ${RERANKER__NAME}
       --runner pooling
       --hf-overrides '{"architectures": ["Qwen3ForSequenceClassification"], "classifier_from_token": ["no", "yes"], "is_original_qwen3_reranker": true}'
       --chat-template /vllm-workspace/examples/pooling/score/template/qwen3_reranker.jinja
       --gpu-memory-utilization ${RERANKER__GPU_MEMORY_UTILIZATION}
       --max-model-len ${RERANKER__MAX_MODEL_LEN}
-      --max-num-seqs ${RERANKER__MAX_NUM_SEQS}
-      --enforce-eager
+      -O0
     healthcheck: *vllm-healthcheck
 
   migrations:
@@ -109,9 +105,10 @@ services:
       context: .
       dockerfile: apps/api/Dockerfile
     restart: unless-stopped
-    env_file: .env
-    environment:
-      HF_TOKEN: ${HF_TOKEN:-}
+    env_file:
+      - path: .env
+      - path: .env.local
+        required: false
     volumes:
       - huggingface_cache:/root/.cache/huggingface
     ports:
