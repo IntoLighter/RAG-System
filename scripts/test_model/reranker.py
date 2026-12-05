@@ -1,7 +1,7 @@
 import requests
 
 payload = {
-    "model": "Qwen/Qwen3-Reranker-0.6B",
+    "model": "reranker",
     "query": "Как увеличить производительность Python?",
     "documents": [
         "Python можно ускорить с помощью PyPy и оптимизации алгоритмов.",

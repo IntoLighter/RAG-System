@@ -2,15 +2,23 @@ services:
   postgres:
     restart: "no"
     command: ["postgres", "-c", "log_statement=all"]
+    ports:
+      - 127.0.0.1:5432:5432
 
-  embedding:
+  generator:
     restart: "no"
+    ports:
+      - 127.0.0.1:8001:8000
 
-  generative:
+  embedder:
     restart: "no"
+    ports:
+      - 127.0.0.1:8002:8000
 
   reranker:
     restart: "no"
+    ports:
+      - 127.0.0.1:8003:8000
 
   api:
     command: >-

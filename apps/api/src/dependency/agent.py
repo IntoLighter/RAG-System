@@ -32,7 +32,7 @@ logger = structlog.get_logger()
 DOCUMENT_PREVIEW_CHARS = 100
 
 
-client = AsyncOpenAI(
+reranker = AsyncOpenAI(
     base_url=settings.reranker.base_url,
     api_key="EMPTY",
 )
@@ -54,7 +54,7 @@ class RerankResponse(BaseModel):
 
 
 async def rerank(query: str, docs: list[str]) -> list[RerankResult]:
-    raw = await client.post(
+    raw = await reranker.post(
         "/rerank",
         cast_to=httpx.Response,
         body={
@@ -212,16 +212,16 @@ cite the source in parentheses, e.g. "(book.pdf, p. 42)".
 Always answer in the language of the user's last message.
 """
 
-generative = ChatOpenAI(
-    model=settings.generative.name,
-    base_url=settings.generative.base_url,
+generator = ChatOpenAI(
+    model=settings.generator.name,
+    base_url=settings.generator.base_url,
     api_key="EMPTY",
-    temperature=settings.generative.temperature,
-    top_p=settings.generative.top_p,
-    max_tokens=settings.generative.max_tokens,
+    temperature=settings.generator.temperature,
+    top_p=settings.generator.top_p,
+    max_tokens=settings.generator.max_tokens,
     extra_body={
         "chat_template_kwargs": {
-            "enable_thinking": settings.generative.enable_thinking,
+            "enable_thinking": settings.generator.enable_thinking,
         },
     },
 )
@@ -299,7 +299,7 @@ async def init_agent() -> None:
         serde=JsonPlusSerializer(allowed_msgpack_modules=None),
     )
     _agent = create_agent(
-        generative,
+        generator,
         [retrieve_knowledge],
         system_prompt=prompt,
         middleware=[HidePreviousToolResults()],

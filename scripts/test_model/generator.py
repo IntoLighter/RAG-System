@@ -2,7 +2,7 @@ import requests
 
 url = "http://localhost:8001/v1/chat/completions"
 payload = {
-    "model": "Qwen/Qwen3-4B-AWQ",
+    "model": "generator",
     "messages": [
         {"role": "user", "content": "Say hi in one word"},
     ],

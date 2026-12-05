@@ -2,7 +2,7 @@ import requests
 
 url = "http://localhost:8002/v1/embeddings"
 payload = {
-    "model": "Qwen/Qwen3-Embedding-0.6B",
+    "model": "embedder",
     "input": "Тест на русском",
 }
 

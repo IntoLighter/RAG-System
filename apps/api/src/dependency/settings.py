@@ -16,7 +16,6 @@ class RagSettings(BaseModel):
 
 
 class AppSettings(BaseModel):
-    port: int
     log_level: str
     log_json: bool
 
@@ -41,7 +40,7 @@ class PostgresSettings(BaseModel):
         )
 
 
-class GenerativeSettings(BaseModel):
+class GeneratorSettings(BaseModel):
     name: str
     base_url: str
     temperature: float
@@ -50,7 +49,8 @@ class GenerativeSettings(BaseModel):
     enable_thinking: bool
 
 
-class EmbeddingSettings(BaseModel):
+class EmbedderSettings(BaseModel):
+    model: str
     name: str
     base_url: str
 
@@ -67,8 +67,8 @@ class Settings(BaseSettings):
     )
 
     app: AppSettings
-    generative: GenerativeSettings
-    embedding: EmbeddingSettings
+    generator: GeneratorSettings
+    embedder: EmbedderSettings
     reranker: RerankerSettings
     postgres: PostgresSettings
     rag: RagSettings

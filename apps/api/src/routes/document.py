@@ -26,7 +26,7 @@ logger = structlog.get_logger()
 
 router = APIRouter(prefix="/documents", tags=["documents"])
 
-tokenizer = Tokenizer.from_pretrained(settings.embedding.name)
+tokenizer = Tokenizer.from_pretrained(settings.embedder.model)
 
 
 def _token_length(text: str) -> int:

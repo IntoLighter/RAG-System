@@ -12,10 +12,11 @@ A RAG service built with FastAPI, LangChain, PostgreSQL with pgvector, and Qwen 
               ┌─────────────┼─────────────┐
               ▼             ▼             ▼
         ┌───────────┐ ┌───────────┐ ┌──────────┐
-        │  Postgres │ │ Embedding │ │ Reranker │
+        │  Postgres │ │ Embedder  │ │ Reranker │
         │  pgvector │ └───────────┘ └──────────┘
         │chat_hist. │
         └───────────┘       ┌─────────────┐
+                            │  Generator  │
                             │ Qwen3-4B-AWQ│
                             └─────────────┘
 ```
@@ -51,7 +52,7 @@ so its upgrade with new migrations needs a new Alembic revision.
 2. Embeddings are generated and stored in PostgreSQL with pgvector.
 3. The query retrieves relevant chunks.
 4. Retrieved chunks are reranked.
-5. The most relevant chunks are passed to the generative model.
+5. The most relevant chunks are passed to the generator.
 6. The model generates the final answer.
 
 ## Run
